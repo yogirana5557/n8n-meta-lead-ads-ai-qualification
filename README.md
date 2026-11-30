@@ -51,6 +51,6 @@ Create these 3 Contact Properties in HubSpot (`Settings → Properties → Conta
 The production **`workflow.json`** (`34` modular nodes, sanitized credentials, 5 annotated sticky-note sections), **`leads-sheet-template.csv`**, and full **`README.md`** setup guide are packaged at **OpsFlow HQ**:
 
 👉 **[Download Meta Lead Ads AI Qualification Router ($29)](https://opsflowhq.gumroad.com/l/meta-lead-ads-ai-qualification-n8n?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_v1)**  
-🛠️ **[Want us to install & test it live on your n8n? Book Done-For-You Setup ($129)](https://opsflowhq.gumroad.com/l/meta-lead-ads-dfy-setup?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_dfy_v1)**
+🛠️ **[Want async installation on your n8n within 24h (no calls)? Order Done-For-You Setup ($129)](https://opsflowhq.gumroad.com/l/meta-lead-ads-dfy-setup?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_dfy_v1)**
 
 *(Built and maintained by **OpsFlow HQ** — [opsflowhq.gumroad.com](https://opsflowhq.gumroad.com/?utm_source=github&utm_medium=readme&utm_campaign=opsflowhq))*
