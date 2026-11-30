@@ -1,0 +1,5 @@
+# Never leak paid workflow JSON or release ZIPs to public GitHub
+workflow.json
+*.zip
+.DS_Store
+Thumbs.db

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpsFlow HQ — Meta Lead Ads AI Qualification Router (n8n Template)</title>
+  <meta name="description" content="Production 34-node n8n workflow that qualifies Meta Lead Ads with Gemini 3.8, prevents duplicate alerts, syncs HubSpot, alerts Slack, and logs to Google Sheets." />
+  <style>
+    :root {
+      --bg: #0a0e18;
+      --card: #111827;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --coral: #ff6d5a;
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 36px 20px 72px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 32px;
+    }
+    .pill {
+      display: inline-block; background: var(--coral); color: #fff; font-weight: 700;
+      font-size: 12px; padding: 6px 14px; border-radius: 999px; letter-spacing: 0.4px;
+    }
+    .nav-link { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-link:hover { color: var(--accent); }
+    h1 { font-size: clamp(28px, 4.2vw, 44px); line-height: 1.15; margin: 0 0 14px; }
+    .lead { font-size: 18px; color: #cbd5e1; max-width: 780px; margin: 0 0 26px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 34px; }
+    .btn-primary {
+      background: var(--coral); color: #fff; text-decoration: none; font-weight: 700;
+      padding: 14px 24px; border-radius: 10px; font-size: 16px; display: inline-block;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary {
+      background: var(--card); color: var(--text); border: 1px solid #334155;
+      text-decoration: none; font-weight: 600; padding: 14px 22px; border-radius: 10px; font-size: 16px;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .hero-img {
+      width: 100%; border-radius: 16px; border: 1px solid #334155; display: block;
+      margin-bottom: 36px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 36px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 17px; color: var(--accent); }
+    .card p { margin: 0; font-size: 14px; color: #cbd5e1; }
+    .box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 24px;
+    }
+    .box h2 { margin: 0 0 12px; font-size: 20px; }
+    ul { margin: 0; padding-left: 20px; color: #cbd5e1; }
+    li { margin-bottom: 8px; }
+    code {
+      background: #060911; border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px;
+      font-size: 13px; color: #e2e8f0;
+    }
+    footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 40px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <span class="pill">OPSFLOW HQ • n8n PRODUCTION TEMPLATE</span>
+      <a class="nav-link" href="https://opsflowhq.gumroad.com/?utm_source=github_pages&amp;utm_medium=web&amp;utm_campaign=opsflowhq">All OpsFlow HQ Templates →</a>
+    </div>
+
+    <h1>Meta Lead Ads &amp; Inbound AI Qualification Router</h1>
+    <p class="lead">Stop exporting Meta Lead Ads CSVs while hot buyers go cold. Qualify every lead in seconds with Gemini 3.8 (or 1-click OpenAI swap), block duplicate alerts, sync HubSpot, ping Slack, and log 17 columns to Google Sheets.</p>
+
+    <div class="cta-row">
+      <a class="btn-primary" href="https://opsflowhq.gumroad.com/l/meta-lead-ads-ai-qualification-n8n?utm_source=github_pages&amp;utm_medium=landing&amp;utm_campaign=meta_lead_v1">Get the 34-Node Template ($29) →</a>
+      <a class="btn-secondary" href="leads-sheet-template.csv" download>Download Free 17-Col Sheet CSV</a>
+    </div>
+
+    <img class="hero-img" src="assets/cover.png" alt="Meta Lead Ads & Webhook AI Qualification Router Architecture" />
+
+    <div class="grid">
+      <div class="card">
+        <h3>60-Second Test Mode</h3>
+        <p>Includes a built-in Manual Sample Lead trigger so you can test AI scoring, HubSpot, Slack, and Sheets before Meta App Review.</p>
+      </div>
+      <div class="card">
+        <h3>30-Day Repeat Guard</h3>
+        <p>Filters exact webhook redeliveries while tagging returning leads with <code>repeat_count</code> so sales reps never double-email.</p>
+      </div>
+      <div class="card">
+        <h3>UNSCORED AI Fallback</h3>
+        <p>If Gemini/OpenAI times out or hits quota, leads route safely to <code>UNSCORED</code> manual review + Slack warning—zero dropped leads.</p>
+      </div>
+      <div class="card">
+        <h3>Safety-Gated Replies</h3>
+        <p>Optional Gmail &amp; WhatsApp auto-replies ship <code>OFF</code> by default so you verify AI reply drafts in Slack first.</p>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>What's Included in the Download</h2>
+      <ul>
+        <li><code>workflow.json</code> — 34-node modular n8n workflow with centralized settings &amp; annotated sticky notes</li>
+        <li><code>leads-sheet-template.csv</code> — 17-column Google Sheets starter schema</li>
+        <li><code>README.md</code> — Step-by-step setup guide (Gemini/OpenAI, Meta Lead Ads, HubSpot properties, Slack, Gmail, WhatsApp)</li>
+      </ul>
+    </div>
+
+    <footer>
+      Built by <strong>OpsFlow HQ</strong> • <a class="nav-link" href="https://opsflowhq.gumroad.com/?utm_source=github_pages&amp;utm_medium=footer&amp;utm_campaign=opsflowhq">opsflowhq.gumroad.com</a>
+    </footer>
+  </div>
+</body>
+</html>
