@@ -48,6 +48,11 @@
       text-decoration: none; font-weight: 600; padding: 14px 22px; border-radius: 10px; font-size: 16px;
     }
     .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-free {
+      background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border: 1px solid #0284c7;
+      text-decoration: none; font-weight: 700; padding: 14px 22px; border-radius: 10px; font-size: 16px;
+    }
+    .btn-free:hover { background: rgba(56, 189, 248, 0.22); color: #fff; }
     .hero-img {
       width: 100%; border-radius: 16px; border: 1px solid #334155; display: block;
       margin-bottom: 36px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
@@ -82,9 +87,10 @@
     <p class="lead">Stop exporting Meta Lead Ads CSVs while hot buyers go cold. Qualify every lead in seconds with Gemini 3.8 (or 1-click OpenAI swap), block duplicate alerts, sync HubSpot, ping Slack, and log 17 columns to Google Sheets.</p>
 
     <div class="cta-row">
-      <a class="btn-primary" href="https://opsflowhq.gumroad.com/l/meta-lead-ads-ai-qualification-n8n?utm_source=github_pages&amp;utm_medium=landing&amp;utm_campaign=meta_lead_v1">Get Template Pack ($29) →</a>
-      <a class="btn-secondary" href="https://opsflowhq.gumroad.com/l/meta-lead-ads-dfy-setup?utm_source=github_pages&amp;utm_medium=landing&amp;utm_campaign=meta_lead_dfy_v1">Async Done-For-You Setup ($129)</a>
-      <a class="btn-secondary" href="leads-sheet-template.csv" download>Free 17-Col Sheet CSV</a>
+      <a class="btn-free" href="https://opsflowhq.gumroad.com/l/meta-lead-ads-sheets-slack-free?utm_source=github_pages&amp;utm_medium=landing&amp;utm_campaign=meta_lead_free_v1">Download Free Lite ($0)</a>
+      <a class="btn-primary" href="https://opsflowhq.gumroad.com/l/meta-lead-ads-ai-qualification-n8n?utm_source=github_pages&amp;utm_medium=landing&amp;utm_campaign=meta_lead_v1">Get Full Pro Pack ($29) →</a>
+      <a class="btn-secondary" href="https://opsflowhq.gumroad.com/l/meta-lead-ads-dfy-setup?utm_source=github_pages&amp;utm_medium=landing&amp;utm_campaign=meta_lead_dfy_v1">Async DFY Setup ($129)</a>
+      <a class="btn-secondary" href="leads-sheet-template.csv" download>17-Col Sheet CSV</a>
     </div>
 
     <img class="hero-img" src="assets/cover.png" alt="Meta Lead Ads & Webhook AI Qualification Router Architecture" />
@@ -109,11 +115,11 @@
     </div>
 
     <div class="box">
-      <h2>What's Included in the Download</h2>
+      <h2>Choose Your Option</h2>
       <ul>
-        <li><code>workflow.json</code> — 34-node modular n8n workflow with centralized settings &amp; annotated sticky notes</li>
-        <li><code>leads-sheet-template.csv</code> — 17-column Google Sheets starter schema</li>
-        <li><code>README.md</code> — Step-by-step setup guide (Gemini/OpenAI, Meta Lead Ads, HubSpot properties, Slack, Gmail, WhatsApp)</li>
+        <li><strong>Free Lite Starter ($0):</strong> 17-node <code>workflow-lite.json</code> (Meta Lead Ads + Webhook + 60s Test → E.164 &amp; 30-day Sheets dedupe → Slack alert) + CSV + guide — zero LLM or CRM keys needed.</li>
+        <li><strong>Full Pro Pack ($29):</strong> Complete modular <code>workflow.json</code> (Gemini 3.8 / OpenAI 0–100 AI scoring, <code>UNSCORED</code> fallback, HubSpot 3-property CRM sync, Gmail/WhatsApp replies, Error Trigger) + <code>leads-sheet-template.csv</code> + full <code>README.md</code>.</li>
+        <li><strong>100% Async Done-For-You Setup ($129):</strong> Full Pro Pack + we install, tune ICP prompts, configure HubSpot/Sheets/Slack, and run live test QA on your n8n instance within 24h (zero calls needed).</li>
       </ul>
     </div>
 

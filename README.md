@@ -4,6 +4,7 @@
 
 ![OpsFlow HQ — Meta Lead Ads AI Qualification Router](assets/cover.png)
 
+[![Try Free Lite Starter ($0)](https://img.shields.io/badge/Free_17--Node_Lite_%240-OpsFlow_HQ-0ea5e9?style=for-the-badge)](https://opsflowhq.gumroad.com/l/meta-lead-ads-sheets-slack-free?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_free_v1)
 [![Get the Complete Template](https://img.shields.io/badge/Get_Production_ZIP_%2429-OpsFlow_HQ-ff6d5a?style=for-the-badge)](https://opsflowhq.gumroad.com/l/meta-lead-ads-ai-qualification-n8n?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_v1)
 
 ---
@@ -46,11 +47,10 @@ Create these 3 Contact Properties in HubSpot (`Settings → Properties → Conta
 
 ---
 
-## Get the Ready-to-Import Package (`workflow.json` + Setup Guide)
+## Choose Your Option (Free Starter, Pro Pack, or Async Setup)
 
-The production **`workflow.json`** (`34` modular nodes, sanitized credentials, 5 annotated sticky-note sections), **`leads-sheet-template.csv`**, and full **`README.md`** setup guide are packaged at **OpsFlow HQ**:
-
-👉 **[Download Meta Lead Ads AI Qualification Router ($29)](https://opsflowhq.gumroad.com/l/meta-lead-ads-ai-qualification-n8n?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_v1)**  
-🛠️ **[Want async installation on your n8n within 24h (no calls)? Order Done-For-You Setup ($129)](https://opsflowhq.gumroad.com/l/meta-lead-ads-dfy-setup?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_dfy_v1)**
+- 🆓 **[Free Lite Starter ($0)](https://opsflowhq.gumroad.com/l/meta-lead-ads-sheets-slack-free?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_free_v1)** — Clean 17-node `workflow-lite.json` (Meta Lead Ads + Webhook + 60s test mode → E.164 & 30-day Sheets dedupe → Slack alert) + CSV + setup guide. Zero LLM/CRM keys needed.
+- 👉 **[Full Pro AI Pack ($29)](https://opsflowhq.gumroad.com/l/meta-lead-ads-ai-qualification-n8n?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_v1)** — Adds Gemini 3.8 / OpenAI `0–100` scoring, `UNSCORED` fallback, HubSpot 3-property sync, Gmail/WhatsApp auto-replies & Error Trigger monitor.
+- 🛠️ **[100% Async Done-For-You Setup ($129)](https://opsflowhq.gumroad.com/l/meta-lead-ads-dfy-setup?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_dfy_v1)** — Full Pro Pack + hands-on installation, ICP prompt tuning, HubSpot/Sheets/Slack wiring & live test QA within 24h (zero calls needed).
 
 *(Built and maintained by **OpsFlow HQ** — [opsflowhq.gumroad.com](https://opsflowhq.gumroad.com/?utm_source=github&utm_medium=readme&utm_campaign=opsflowhq))*
