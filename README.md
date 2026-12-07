@@ -4,7 +4,7 @@
 
 ![OpsFlow HQ — Meta Lead Ads AI Qualification Router](assets/cover.png)
 
-[![Try Free Lite Starter ($0)](https://img.shields.io/badge/Free_17--Node_Lite_%240-OpsFlow_HQ-0ea5e9?style=for-the-badge)](https://opsflowhq.gumroad.com/l/meta-lead-ads-sheets-slack-free?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_free_v1)
+[![Free 17-Node Lite ($0 — Direct JSON)](https://img.shields.io/badge/Free_17--Node_Lite_%240-Direct_JSON-0ea5e9?style=for-the-badge)](free-lite/)
 [![Get the Complete Template](https://img.shields.io/badge/Get_Production_ZIP_%2429-OpsFlow_HQ-ff6d5a?style=for-the-badge)](https://opsflowhq.gumroad.com/l/meta-lead-ads-ai-qualification-n8n?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_v1)
 
 ---
@@ -30,9 +30,12 @@
 
 ---
 
-## Free Included Resource: 17-Column Google Sheets Schema
+## Free Included Starter & 17-Column Google Sheets Schema
 
-This repository includes the exact starter schema ([`leads-sheet-template.csv`](leads-sheet-template.csv)) so you can inspect the data model before importing:
+Grab the free 17-node starter directly from this repository—no email gate or checkout required:
+
+- **Starter Workflow JSON (`17` nodes):** [`free-lite/workflow-lite.json`](free-lite/workflow-lite.json) ([Raw 1-Click Import](https://raw.githubusercontent.com/yogirana5557/n8n-meta-lead-ads-ai-qualification/main/free-lite/workflow-lite.json)) · [Setup Guide](free-lite/README.md)
+- **Google Sheets Starter Schema:** [`leads-sheet-template.csv`](leads-sheet-template.csv)
 
 `lead_id` · `received_at` · `source` · `dedupe_status` · `repeat_count` · `full_name` · `email` · `phone_e164` · `company` · `form_name` · `ad_name` · `fit_score` · `verdict` · `urgency` · `summary` · `suggested_reply` · `answers_json`
 
@@ -49,7 +52,7 @@ Create these 3 Contact Properties in HubSpot (`Settings → Properties → Conta
 
 ## Choose Your Option (Free Starter, Pro Pack, or Async Setup)
 
-- 🆓 **[Free Lite Starter ($0)](https://opsflowhq.gumroad.com/l/meta-lead-ads-sheets-slack-free?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_free_v1)** — Clean 17-node `workflow-lite.json` (Meta Lead Ads + Webhook + 60s test mode → E.164 & 30-day Sheets dedupe → Slack alert) + CSV + setup guide. Zero LLM/CRM keys needed.
+- 🆓 **[Free Lite Starter ($0 — Direct GitHub JSON)](free-lite/)** — Clean 17-node [`workflow-lite.json`](free-lite/workflow-lite.json) (Meta Lead Ads + Webhook + 60s test mode → E.164 & 30-day Sheets dedupe → Slack alert) + CSV + setup guide. Zero LLM/CRM keys or checkout needed.
 - 👉 **[Full Pro AI Pack ($29)](https://opsflowhq.gumroad.com/l/meta-lead-ads-ai-qualification-n8n?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_v1)** — Adds Gemini 3.8 / OpenAI `0–100` scoring, `UNSCORED` fallback, HubSpot 3-property sync, Gmail/WhatsApp auto-replies & Error Trigger monitor.
 - 🛠️ **[100% Async Done-For-You Setup ($129)](https://opsflowhq.gumroad.com/l/meta-lead-ads-dfy-setup?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_dfy_v1)** — Full Pro Pack + hands-on installation, ICP prompt tuning, HubSpot/Sheets/Slack wiring & live test QA within 24h (zero calls needed).
 

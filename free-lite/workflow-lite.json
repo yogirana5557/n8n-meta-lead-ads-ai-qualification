@@ -1,0 +1,645 @@
+{
+  "name": "Meta Lead Ads & Webhook to Google Sheets with Repeat Check & Slack Alert (Lite)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Meta Lead Ads to Google Sheets + Slack (Lite)\n\n### How it works\n\n1. Captures leads from Meta Lead Ads, an inbound webhook, or the built-in test trigger.\n2. Normalises names, emails, dynamic questions, and E.164 phone numbers.\n3. Checks Google Sheets to drop exact redeliveries and count returning leads.\n4. Logs each row to Google Sheets and sends an instant Slack alert.\n\n### Setup steps\n\n- [ ] Create a Google Sheet with a `Leads` tab (`lead_id`, `full_name`, `email`, `phone`, `repeat_count`, etc.).\n- [ ] Set `leadsSheetUrl` and `slackChannel` in **Lead & Channel Settings**.\n- [ ] Connect **Google Sheets** and **Slack** credentials (plus **Meta Lead Ads** when live).\n- [ ] Execute **Manual Test Lead** to verify the flow in 60 seconds.\n\n### Customization\n\nEdit `dedupeWindowDays` or `slackChannel` in **Lead & Channel Settings**. Need Gemini 3.8 / OpenAI `0–100` scoring, `UNSCORED` fallback, HubSpot CRM sync, and Gmail/WhatsApp replies? [Upgrade to Pro ($29)](https://opsflowhq.gumroad.com/l/meta-lead-ads-ai-qualification-n8n?utm_source=github&utm_medium=free_lite_sticky&utm_campaign=meta_lead_v1) or book [24h Async DFY Setup ($129)](https://opsflowhq.gumroad.com/l/meta-lead-ads-dfy-setup?utm_source=github&utm_medium=free_lite_sticky&utm_campaign=meta_lead_dfy_v1).",
+        "width": 480,
+        "height": 832
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1136,
+        -16
+      ],
+      "id": "bc667675-5cf9-447a-b91f-9cf3e3a7ce20",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## 1. Capture inbound leads\n\nTriggers on Meta Lead Ads, an inbound webhook, or the 60-second manual test payload.",
+        "width": 448,
+        "height": 624,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        -16
+      ],
+      "id": "0ba52e13-c487-419f-ad2f-09d3c1cb825e",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Configure and normalise\n\nApplies your Sheet/Slack config and standardises names, emails, and E.164 phone numbers.",
+        "width": 448,
+        "height": 304,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        64
+      ],
+      "id": "8eb6f15b-5fb2-4b0f-86fb-f06d6812e8bf",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Deduplicate repeat leads\n\nChecks your Google Sheet to drop exact webhook retries and count returning submissions.",
+        "width": 672,
+        "height": 512,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        448,
+        64
+      ],
+      "id": "20052b13-4123-4846-8a58-bc5228ded648",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## 4. Log and alert Slack\n\nAppends or updates the lead row in Google Sheets and posts a formatted alert to Slack.",
+        "width": 448,
+        "height": 304,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        64
+      ],
+      "id": "605dc13d-dd53-40f9-953f-533741484003",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "event": "newLead",
+        "page": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "form": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {
+          "simplifyOutput": true
+        }
+      },
+      "id": "962f6298-250e-4eb3-94c1-46fa149ea89d",
+      "name": "New Meta Lead",
+      "type": "n8n-nodes-base.facebookLeadAdsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        128
+      ],
+      "credentials": {
+        "facebookLeadAdsOAuth2Api": {
+          "id": "REPLACE_WITH_META_CREDENTIAL_ID",
+          "name": "Meta Lead Ads account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "inbound-meta-lead-lite",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "bb04519f-77d2-4a30-b6b6-6414837e92bb",
+      "name": "Inbound Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -512,
+        288
+      ],
+      "webhookId": "inbound-meta-lead-lite"
+    },
+    {
+      "parameters": {},
+      "id": "8eff2ce4-1b84-4df1-b264-599897b8f2b7",
+      "name": "Manual Test Lead",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Generates an anonymized sample lead payload so you can test Sheets + Slack in 60 seconds\n// without waiting for Meta App Review.\nconst now = new Date().toISOString();\nreturn [\n  {\n    json: {\n      id: \"test_lite_\" + Date.now(),\n      created_time: now,\n      ad_id: \"ad_demo_001\",\n      ad_name: \"Demo - Lead Magnet Ad\",\n      form_id: \"form_demo_001\",\n      form_name: \"Request Info Form\",\n      is_test_lead: true,\n      source: \"manual_test\",\n      data: {\n        full_name: \"Alex Sample\",\n        email: \"demo.lead@example.com\",\n        phone_number: \"+10000000000\",\n        company_name: \"Sample Agency Co.\",\n        monthly_budget: \"$3,000 - $5,000\",\n        timeline: \"This month\"\n      }\n    }\n  }\n];"
+      },
+      "id": "870915f2-8f90-4fd5-80cd-da4200bdaa6e",
+      "name": "Build Sample Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -288,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dedupe",
+              "name": "duplicateWindowDays",
+              "type": "number",
+              "value": 30
+            },
+            {
+              "id": "cc",
+              "name": "defaultCountryCode",
+              "type": "string",
+              "value": "1"
+            },
+            {
+              "id": "sheet",
+              "name": "leadsSheetUrl",
+              "type": "string",
+              "value": "REPLACE_WITH_GOOGLE_SHEET_URL"
+            },
+            {
+              "id": "tab",
+              "name": "leadsSheetTab",
+              "type": "string",
+              "value": "Leads"
+            },
+            {
+              "id": "slack",
+              "name": "slackChannel",
+              "type": "string",
+              "value": "#sales-leads"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "27ddcc96-e49d-481c-93f6-8f5b336be2af",
+      "name": "Lead & Channel Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Normalises payloads from Meta Lead Ads (simplifyOutput on or off),\n// Inbound Webhook POST requests, or the Manual Test Lead trigger.\nconst settings = $('Lead & Channel Settings').first().json;\nconst cc = String(settings.defaultCountryCode || '1').replace(/\\D/g, '');\n\nconst pick = (obj, keys) => {\n  for (const k of keys) {\n    if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {\n      return String(obj[k]).trim();\n    }\n  }\n  return '';\n};\n\nconst normalisePhone = (raw) => {\n  if (!raw) return '';\n  const cleaned = String(raw).trim();\n  const digits = cleaned.replace(/\\D/g, '');\n  if (!digits || digits.length < 7) return '';\n  if (cleaned.startsWith('+')) return '+' + digits;\n  if (cc && digits.length === 10) return '+' + cc + digits;\n  return '+' + digits;\n};\n\nreturn $input.all().map((item) => {\n  const raw = item.json.body && typeof item.json.body === 'object' ? item.json.body : item.json;\n\n  let flat = {};\n  if (raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data)) {\n    flat = { ...raw.data };\n  } else if (Array.isArray(raw.field_data)) {\n    for (const f of raw.field_data) {\n      if (f && f.name) {\n        flat[f.name] = Array.isArray(f.values) ? f.values.join(', ') : (f.value ?? '');\n      }\n    }\n  } else {\n    flat = { ...raw };\n  }\n\n  const first = pick(flat, ['first_name', 'firstName', 'fname']);\n  const last = pick(flat, ['last_name', 'lastName', 'lname']);\n  const fullName = pick(flat, ['full_name', 'fullName', 'name']) || [first, last].filter(Boolean).join(' ') || 'Unknown Lead';\n  const email = pick(flat, ['email', 'work_email', 'email_address']).toLowerCase();\n  const phoneRaw = pick(flat, ['phone_number', 'phone', 'mobile', 'whatsapp', 'phoneNumber']);\n  const phoneE164 = normalisePhone(phoneRaw);\n  const company = pick(flat, ['company_name', 'company', 'business_name', 'organization']);\n\n  const reserved = new Set([\n    'id', 'lead_id', 'created_time', 'ad_id', 'ad_name', 'form_id', 'form_name',\n    'page_id', 'is_test_lead', 'source', 'full_name', 'fullName', 'name',\n    'first_name', 'firstName', 'fname', 'last_name', 'lastName', 'lname',\n    'email', 'work_email', 'email_address', 'phone_number', 'phone', 'mobile',\n    'whatsapp', 'phoneNumber', 'company_name', 'company', 'business_name', 'organization'\n  ]);\n\n  const customAnswers = {};\n  for (const [k, v] of Object.entries(flat)) {\n    if (!reserved.has(k) && v !== undefined && v !== null && String(v).trim() !== '') {\n      customAnswers[k] = v;\n    }\n  }\n\n  const leadId = pick(raw, ['id', 'lead_id']) || ('lead_' + (email || phoneE164 || Date.now()));\n  const source = raw.source || (raw.ad_id || raw.form_id ? 'meta_lead_ads' : 'webhook_form');\n\n  return {\n    json: {\n      lead_id: leadId,\n      received_at: raw.created_time || new Date().toISOString(),\n      source,\n      ad_name: pick(raw, ['ad_name', 'adName']) || 'N/A',\n      form_name: pick(raw, ['form_name', 'formName']) || 'Inbound Form',\n      full_name: fullName,\n      email,\n      phone_e164: phoneE164,\n      company,\n      answers_json: JSON.stringify(customAnswers),\n      answers_preview: Object.entries(customAnswers).map(([k, v]) => `${k}: ${v}`).join(' | ') || 'No extra answers'\n    }\n  };\n});"
+      },
+      "id": "3fbc8b56-c6ef-4831-90bf-e4465f41614f",
+      "name": "Normalise Lead Fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Lead & Channel Settings').first().json.leadsSheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Lead & Channel Settings').first().json.leadsSheetTab }}"
+        },
+        "options": {}
+      },
+      "id": "3e66cec3-23cb-40e4-908b-0dd73ecda69b",
+      "name": "Read Existing Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        208
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Checks Google Sheets history (within duplicateWindowDays) by lead_id, email, or phone_e164.\n// Drops exact webhook redeliveries while tagging returning prospects with repeat_count.\nconst settings = $('Lead & Channel Settings').first().json;\nconst lead = $('Normalise Lead Fields').first().json;\nconst rows = $input.all().map((i) => i.json).filter((r) => r && (r.lead_id || r.email || r.phone_e164));\n\nconst windowDays = Number(settings.duplicateWindowDays) || 30;\nconst cutoffMs = Date.now() - windowDays * 86400000;\n\nconst normDigits = (p) => String(p || '').replace(/\\D/g, '');\nconst leadDigits = normDigits(lead.phone_e164);\n\nlet exactRedelivery = false;\nlet priorMatches = [];\n\nfor (const r of rows) {\n  if (r.lead_id && lead.lead_id && String(r.lead_id) === String(lead.lead_id)) {\n    exactRedelivery = true;\n    priorMatches.push(r);\n    continue;\n  }\n  const ts = r.received_at ? Date.parse(r.received_at) : 0;\n  if (ts && ts < cutoffMs) continue;\n\n  const sameEmail = lead.email && r.email && String(r.email).toLowerCase() === lead.email;\n  const rowDigits = normDigits(r.phone_e164);\n  const samePhone = leadDigits.length >= 7 && rowDigits.length >= 7 && leadDigits === rowDigits;\n\n  if (sameEmail || samePhone) {\n    priorMatches.push(r);\n  }\n}\n\nlet dedupe_status = 'new';\nif (exactRedelivery) {\n  dedupe_status = 'redelivery';\n} else if (priorMatches.length > 0) {\n  dedupe_status = 'repeat';\n}\n\nreturn [\n  {\n    json: {\n      ...lead,\n      dedupe_status,\n      repeat_count: priorMatches.length,\n      should_log_and_alert: dedupe_status !== 'redelivery'\n    }\n  }\n];"
+      },
+      "id": "70e03cf3-d5db-4583-9239-89329ec44f68",
+      "name": "Check Repeat Submissions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        736,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "lite_qualify",
+              "leftValue": "={{ $json.should_log_and_alert }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1cc12ac5-062d-4828-a684-79de59b64ece",
+      "name": "Skip Exact Redelivery?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        960,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "980b9f2a-13a6-4d0c-9744-1669cc73d7fb",
+      "name": "Redelivery Ignored",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        960,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Lead & Channel Settings').first().json.leadsSheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Lead & Channel Settings').first().json.leadsSheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $('Check Repeat Submissions').item.json.lead_id }}",
+            "received_at": "={{ $('Check Repeat Submissions').item.json.received_at }}",
+            "source": "={{ $('Check Repeat Submissions').item.json.source }}",
+            "dedupe_status": "={{ $('Check Repeat Submissions').item.json.dedupe_status }}",
+            "repeat_count": "={{ $('Check Repeat Submissions').item.json.repeat_count }}",
+            "full_name": "={{ $('Check Repeat Submissions').item.json.full_name }}",
+            "email": "={{ $('Check Repeat Submissions').item.json.email }}",
+            "phone_e164": "={{ $('Check Repeat Submissions').item.json.phone_e164 }}",
+            "company": "={{ $('Check Repeat Submissions').item.json.company }}",
+            "form_name": "={{ $('Check Repeat Submissions').item.json.form_name }}",
+            "ad_name": "={{ $('Check Repeat Submissions').item.json.ad_name }}",
+            "answers_json": "={{ $('Check Repeat Submissions').item.json.answers_json }}"
+          },
+          "matchingColumns": [
+            "lead_id"
+          ],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "dedupe_status",
+              "displayName": "dedupe_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "repeat_count",
+              "displayName": "repeat_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "full_name",
+              "displayName": "full_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "phone_e164",
+              "displayName": "phone_e164",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "form_name",
+              "displayName": "form_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ad_name",
+              "displayName": "ad_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "answers_json",
+              "displayName": "answers_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "7dba2f3b-88f4-4784-9499-cd29e4aaabe2",
+      "name": "Log Lead To Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1264,
+        208
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Lead & Channel Settings').first().json.slackChannel }}"
+        },
+        "text": "={{ ($('Check Repeat Submissions').item.json.dedupe_status === 'repeat' ? ':repeat: *RETURNING LEAD* (' + $('Check Repeat Submissions').item.json.repeat_count + ' prior)' : ':incoming_envelope: *NEW LEAD*') + ' | ' + $('Check Repeat Submissions').item.json.full_name + ($('Check Repeat Submissions').item.json.company ? ' (' + $('Check Repeat Submissions').item.json.company + ')' : '') + '\\n• *Source:* ' + $('Check Repeat Submissions').item.json.source + ' (' + $('Check Repeat Submissions').item.json.form_name + ')' + '\\n• *Contact:* ' + ($('Check Repeat Submissions').item.json.email || 'no email') + ' | ' + ($('Check Repeat Submissions').item.json.phone_e164 || 'no phone') + '\\n• *Answers:* ' + $('Check Repeat Submissions').item.json.answers_preview }}",
+        "otherOptions": {}
+      },
+      "id": "4b918b19-b50a-46ad-b2ca-9bdce08c86c4",
+      "name": "Alert Team In Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1488,
+        208
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "New Meta Lead": {
+      "main": [
+        [
+          {
+            "node": "Lead & Channel Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inbound Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "Lead & Channel Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Lead": {
+      "main": [
+        [
+          {
+            "node": "Build Sample Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Sample Lead": {
+      "main": [
+        [
+          {
+            "node": "Lead & Channel Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead & Channel Settings": {
+      "main": [
+        [
+          {
+            "node": "Normalise Lead Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise Lead Fields": {
+      "main": [
+        [
+          {
+            "node": "Read Existing Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Existing Leads": {
+      "main": [
+        [
+          {
+            "node": "Check Repeat Submissions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Repeat Submissions": {
+      "main": [
+        [
+          {
+            "node": "Skip Exact Redelivery?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip Exact Redelivery?": {
+      "main": [
+        [
+          {
+            "node": "Log Lead To Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redelivery Ignored",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Lead To Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Alert Team In Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
