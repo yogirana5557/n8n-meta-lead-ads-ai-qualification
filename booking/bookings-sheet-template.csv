@@ -1,0 +1,1 @@
+booking_id,request_id,created_at,source,action,status,customer_name,email,phone_e164,service_type,start_iso,end_iso,timezone,calendar_event_id,reminder_24h_sent,reminder_1h_sent,notes

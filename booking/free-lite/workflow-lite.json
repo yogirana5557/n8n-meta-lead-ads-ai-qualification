@@ -1,0 +1,888 @@
+{
+  "name": "Zero-Conflict Appointment Booking Router (Free Lite)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Zero-Conflict Booking Router (Free Lite)\n\n### How it works\n\n1. Accepts bookings from an inbound webhook or the 60-second test trigger.\n2. Reads Google Calendar events and Google Sheets to block overlapping slots or retries.\n3. Creates the event if open—or suggests 3 free slots when busy.\n\n### Setup steps\n\n- [ ] Import `bookings-sheet-template.csv` into a Google Sheet tab named `Bookings`.\n- [ ] Set `calendarId`, `bookingsSheetUrl`, and `slackChannel` in **Booking & Calendar Settings**.\n- [ ] Connect **Google Calendar**, **Google Sheets**, and **Slack** credentials.\n- [ ] Click **Execute workflow** on **Manual Test Booking** to test end-to-end.\n\n### Upgrade to Pro\n\nNeed Gemini/OpenAI natural-language booking, Telegram chat, Reschedule/Cancel slot freeing, 24h+1h no-show reminders, and Error alerts? [Get Pro ($29)](https://opsflowhq.gumroad.com/l/zero-conflict-booking-n8n?utm_source=github&utm_medium=free_lite_sticky&utm_campaign=booking_pro_v1) or save $9 with the [2-in-1 Agency Bundle ($49)](https://opsflowhq.gumroad.com/l/opsflow-agency-bundle-n8n?utm_source=github&utm_medium=free_lite_sticky&utm_campaign=agency_bundle_v1).",
+        "width": 480,
+        "height": 760
+      },
+      "id": "2074ca00-cbd4-5ff6-86e9-18c1a48b400f",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1120,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Capture booking request\n\nWebhook (`POST /book-appointment-lite`) or 60-second test payload.",
+        "width": 520,
+        "height": 440,
+        "color": 7
+      },
+      "id": "d4ce3972-97f9-5aaa-a791-511625a83ca9",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Normalise & read state\n\nLoads business hours, Calendar events, and Sheet bookings.",
+        "width": 720,
+        "height": 440,
+        "color": 7
+      },
+      "id": "e96ab5a7-0bc7-50a5-b1ef-33a19c6737a0",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Zero-conflict slot guard\n\nPure deterministic interval math + next 3 free slots fallback.",
+        "width": 520,
+        "height": 440,
+        "color": 7
+      },
+      "id": "3b2c479b-b5f9-54f0-b82e-13dd1a9daba9",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        816,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Book, log & alert\n\nWrites Calendar + Sheet + Slack, or returns open slots on conflict.",
+        "width": 1120,
+        "height": 560,
+        "color": 7
+      },
+      "id": "cf4f6b07-aa07-52cd-a38d-df3098a8ac1a",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1408,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "book-appointment-lite",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "07c6a027-0388-5afc-982a-fc0faad8963c",
+      "name": "Inbound Booking Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -480,
+        120
+      ],
+      "webhookId": "8e7b613c-ab95-50e5-a22d-56468b8e1935"
+    },
+    {
+      "parameters": {},
+      "id": "a1eebc98-bfad-55af-a1c4-bd52250513ab",
+      "name": "Manual Test Booking",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Cycles clean test scenarios cleanly or defaults to a valid future booking\nconst tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);\nreturn [{\n  json: {\n    request_id: `demo_${tomorrow}_1000`,\n    source: 'manual_test',\n    action: 'book',\n    customer_name: 'Alex Sample',\n    email: 'demo.booking@example.com',\n    phone: '+10000000000',\n    service_type: '30-Min Strategy Consultation',\n    requested_date: tomorrow,\n    requested_time: '10:00',\n    duration_min: 30,\n    timezone: 'America/New_York',\n    notes: 'Built-in 60s test payload — zero double-booking check'\n  }\n}];"
+      },
+      "id": "4299fe85-4d0f-5a1d-8351-89d704a1b09b",
+      "name": "Build Sample Booking",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cal",
+              "name": "calendarId",
+              "type": "string",
+              "value": "primary"
+            },
+            {
+              "id": "tz",
+              "name": "businessTimezone",
+              "type": "string",
+              "value": "America/New_York"
+            },
+            {
+              "id": "ws",
+              "name": "workdayStartHour",
+              "type": "number",
+              "value": 9
+            },
+            {
+              "id": "we",
+              "name": "workdayEndHour",
+              "type": "number",
+              "value": 17
+            },
+            {
+              "id": "dur",
+              "name": "slotDurationMin",
+              "type": "number",
+              "value": 30
+            },
+            {
+              "id": "buf",
+              "name": "bufferMin",
+              "type": "number",
+              "value": 15
+            },
+            {
+              "id": "cc",
+              "name": "defaultCountryCode",
+              "type": "string",
+              "value": "1"
+            },
+            {
+              "id": "sheet",
+              "name": "bookingsSheetUrl",
+              "type": "string",
+              "value": "REPLACE_WITH_GOOGLE_SHEET_URL"
+            },
+            {
+              "id": "tab",
+              "name": "bookingsSheetTab",
+              "type": "string",
+              "value": "Bookings"
+            },
+            {
+              "id": "slack",
+              "name": "slackChannel",
+              "type": "string",
+              "value": "#bookings"
+            }
+          ]
+        }
+      },
+      "id": "fc192fd1-049c-597f-b08c-8919672bead1",
+      "name": "Booking & Calendar Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        96,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Booking & Calendar Settings').first().json;\nconst item = $input.first().json;\nconst body = (item.body && typeof item.body === 'object') ? item.body : item;\nconst rawMsg = body.message?.text || body.text || body.chatInput || '';\n\nconst actionRaw = String(body.action || 'book').trim().toLowerCase();\nconst action = ['book', 'cancel', 'reschedule', 'check'].includes(actionRaw) ? actionRaw : 'book';\n\nconst customerName = String(body.customer_name || body.full_name || body.name || body.message?.from?.first_name || 'Guest').trim();\nconst email = String(body.email || '').trim().toLowerCase();\nconst rawPhone = String(body.phone || body.phone_e164 || '').trim();\nconst digits = rawPhone.replace(/\\D/g, '');\nconst cc = String(cfg.defaultCountryCode || '1').replace(/\\D/g, '') || '1';\nlet phoneE164 = '';\nif (rawPhone.startsWith('+') && digits.length >= 8) {\n  phoneE164 = '+' + digits;\n} else if (digits.length === 10) {\n  phoneE164 = '+' + cc + digits;\n} else if (digits.length >= 11) {\n  phoneE164 = '+' + digits;\n} else if (digits.length > 0) {\n  phoneE164 = '+' + digits;\n}\n\nconst tz = String(body.timezone || cfg.businessTimezone || 'America/New_York').trim();\nconst durationMin = Number(body.duration_min || cfg.slotDurationMin || 30);\n\n// Default requested_date to tomorrow UTC/ISO date if omitted in free-text test\nconst now = new Date();\nconst tomorrow = new Date(now.getTime() + 86400000);\nconst defaultDate = tomorrow.toISOString().slice(0, 10);\nconst reqDate = String(body.requested_date || defaultDate).trim();\nconst reqTime = String(body.requested_time || '10:00').trim().slice(0, 5);\n\nconst requestedStartIso = body.start_iso\n  ? String(body.start_iso).trim()\n  : `${reqDate}T${reqTime}:00.000Z`;\nconst startMs = Date.parse(requestedStartIso);\nconst validStartMs = Number.isNaN(startMs) ? Date.parse(`${defaultDate}T10:00:00.000Z`) : startMs;\nconst startIso = new Date(validStartMs).toISOString();\nconst endIso = new Date(validStartMs + durationMin * 60000).toISOString();\n\nconst dayStr = startIso.slice(0, 10);\nconst dayMinIso = `${dayStr}T00:00:00.000Z`;\nconst dayMaxIso = `${dayStr}T23:59:59.999Z`;\n\nconst source = body.source\n  || (item.headers ? 'webhook' : (body.message?.chat?.id ? 'telegram' : 'manual_test'));\n\nconst reqId = String(\n  body.request_id || body.booking_request_id || `${source}_${email || phoneE164 || 'anon'}_${startIso}`\n).trim();\n\nconst aiInputText = rawMsg\n  ? `Message: ${rawMsg}\\nKnown date fallback: ${dayStr}\\nCustomer: ${customerName} (${email || phoneE164 || 'no contact'})`\n  : `Action: ${action}\\nService: ${body.service_type || 'Consultation'}\\nDate: ${dayStr} ${reqTime}\\nNotes: ${body.notes || ''}`;\n\nreturn [{\n  json: {\n    request_id: reqId,\n    booking_id: String(body.booking_id || '').trim(),\n    source,\n    action,\n    customer_name: customerName,\n    email,\n    phone_e164: phoneE164,\n    telegram_chat_id: String(body.message?.chat?.id || body.telegram_chat_id || ''),\n    service_type: String(body.service_type || 'Consultation').trim(),\n    requested_date: dayStr,\n    requested_time: reqTime,\n    start_iso: startIso,\n    end_iso: endIso,\n    duration_min: durationMin,\n    timezone: tz,\n    day_min_iso: dayMinIso,\n    day_max_iso: dayMaxIso,\n    notes: String(body.notes || rawMsg || '').trim(),\n    ai_input_text: aiInputText,\n    created_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "9819bc81-0b8c-52d4-bf1f-194adf7639b6",
+      "name": "Normalise Booking Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "event",
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Booking & Calendar Settings').first().json.calendarId }}"
+        },
+        "returnAll": true,
+        "timeMin": "={{ $('Normalise Booking Request').first().json.day_min_iso }}",
+        "timeMax": "={{ $('Normalise Booking Request').first().json.day_max_iso }}",
+        "options": {
+          "singleEvents": true
+        }
+      },
+      "id": "462bbf84-9ace-5694-ae62-03221e1ebbb0",
+      "name": "Read Calendar Events",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        540,
+        110
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_CALENDAR_CREDENTIAL_ID",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Booking & Calendar Settings').first().json.bookingsSheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Booking & Calendar Settings').first().json.bookingsSheetTab }}"
+        },
+        "options": {}
+      },
+      "id": "e333815b-a741-5c4c-8f7a-3a57f4de81e5",
+      "name": "Read Existing Bookings",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        540,
+        290
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ai = {};\nconst cfg = $('Booking & Calendar Settings').first().json;\nconst req = $('Normalise Booking Request').first().json;\n\nconst actionRaw = String(ai.action || req.action || 'book').trim().toLowerCase();\nconst action = ['book', 'cancel', 'reschedule'].includes(actionRaw) ? actionRaw : 'book';\nconst serviceType = String(ai.service_type || req.service_type || 'Consultation').trim();\nconst reqDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(ai.requested_date || ''))\n  ? String(ai.requested_date)\n  : req.requested_date;\nconst reqTime = /^\\d{2}:\\d{2}$/.test(String(ai.requested_time || ''))\n  ? String(ai.requested_time)\n  : req.requested_time;\n\nconst durationMin = Number(req.duration_min || cfg.slotDurationMin || 30);\nconst bufferMin = Number(cfg.bufferMin || 0);\nconst workStart = Number(cfg.workdayStartHour ?? 9);\nconst workEnd = Number(cfg.workdayEndHour ?? 17);\n\nconst startIso = new Date(`${reqDate}T${reqTime}:00.000Z`).toISOString();\nconst endIso = new Date(Date.parse(startIso) + durationMin * 60000).toISOString();\nconst reqStartMs = Date.parse(startIso);\nconst reqEndMs = Date.parse(endIso);\n\n// Collect Google Calendar busy events (safe if credential missing in dry test)\nlet calEvents = [];\ntry {\n  calEvents = $('Read Calendar Events').all()\n    .map(i => i.json)\n    .filter(e => e && !e.error && (e.start?.dateTime || e.start?.date));\n} catch (e) { calEvents = []; }\n\n// Collect Google Sheet booking rows (safe if Sheet not yet linked)\nlet sheetRows = [];\ntry {\n  sheetRows = $('Read Existing Bookings').all()\n    .map(i => i.json)\n    .filter(r => r && !r.error && (r.booking_id || r.request_id));\n} catch (e) { sheetRows = []; }\n\n// 1. Exact request_id idempotency check (webhook retry guard)\nconst dupRetry = sheetRows.find(r => r.request_id === req.request_id && r.status === 'CONFIRMED');\nif (dupRetry && action === 'book') {\n  return [{\n    json: {\n      ...req,\n      action,\n      service_type: serviceType,\n      start_iso: dupRetry.start_iso || startIso,\n      end_iso: dupRetry.end_iso || endIso,\n      booking_id: dupRetry.booking_id,\n      calendar_event_id: dupRetry.calendar_event_id || '',\n      outcome: 'duplicate',\n      is_duplicate: true,\n      slot_available: false,\n      conflict_reason: `Duplicate request_id (${req.request_id}) ignored — booking already confirmed.`,\n      suggested_slots: [],\n      old_calendar_event_id: ''\n    }\n  }];\n}\n\n// 2. Locate existing active booking for cancel or reschedule\nconst priorBooking = sheetRows.find(r =>\n  r.status === 'CONFIRMED' && (\n    (req.booking_id && r.booking_id === req.booking_id) ||\n    (req.email && String(r.email || '').toLowerCase() === req.email) ||\n    (req.phone_e164 && r.phone_e164 === req.phone_e164)\n  )\n);\n\nif (action === 'cancel') {\n  if (!priorBooking) {\n    return [{\n      json: {\n        ...req,\n        action: 'cancel',\n        service_type: serviceType,\n        outcome: 'conflict_or_duplicate',\n        is_duplicate: false,\n        slot_available: false,\n        conflict_reason: 'No active CONFIRMED booking found matching booking_id, email, or phone.',\n        suggested_slots: [],\n        old_calendar_event_id: ''\n      }\n    }];\n  }\n  return [{\n    json: {\n      ...req,\n      action: 'cancel',\n      status: 'CANCELLED',\n      booking_id: priorBooking.booking_id,\n      service_type: priorBooking.service_type || serviceType,\n      start_iso: priorBooking.start_iso,\n      end_iso: priorBooking.end_iso,\n      calendar_event_id: priorBooking.calendar_event_id || '',\n      old_calendar_event_id: priorBooking.calendar_event_id || '',\n      outcome: 'cancelled',\n      is_duplicate: false,\n      slot_available: false,\n      conflict_reason: '',\n      suggested_slots: []\n    }\n  }];\n}\n\n// 3. Build unified busy intervals from Calendar + CONFIRMED Sheet rows\n// Exclude the caller's own old event when rescheduling so they can adjust by +/-30m cleanly!\nconst excludeEventId = (action === 'reschedule' && priorBooking) ? priorBooking.calendar_event_id : '';\nconst excludeBookingId = (action === 'reschedule' && priorBooking) ? priorBooking.booking_id : '';\n\nconst busyIntervals = [];\nfor (const ev of calEvents) {\n  if (ev.status === 'cancelled') continue;\n  if (excludeEventId && ev.id === excludeEventId) continue;\n  const s = Date.parse(ev.start?.dateTime || ev.start?.date);\n  const e = Date.parse(ev.end?.dateTime || ev.end?.date);\n  if (!Number.isNaN(s) && !Number.isNaN(e)) {\n    busyIntervals.push({ s: s - bufferMin * 60000, e: e + bufferMin * 60000, src: 'calendar' });\n  }\n}\nfor (const r of sheetRows) {\n  if (r.status !== 'CONFIRMED') continue;\n  if (excludeBookingId && r.booking_id === excludeBookingId) continue;\n  const s = Date.parse(r.start_iso);\n  const e = Date.parse(r.end_iso);\n  if (!Number.isNaN(s) && !Number.isNaN(e)) {\n    busyIntervals.push({ s: s - bufferMin * 60000, e: e + bufferMin * 60000, src: 'sheet' });\n  }\n}\n\nfunction slotStatus(sMs, eMs) {\n  const dt = new Date(sMs);\n  const h = dt.getUTCHours() + dt.getUTCMinutes() / 60;\n  const endDt = new Date(eMs);\n  const endH = endDt.getUTCHours() + endDt.getUTCMinutes() / 60;\n  if (h < workStart || endH > workEnd || endDt.toISOString().slice(0, 10) !== dt.toISOString().slice(0, 10)) {\n    return { ok: false, reason: `Outside business hours (${workStart}:00-${workEnd}:00)` };\n  }\n  const hit = busyIntervals.find(b => sMs < b.e && eMs > b.s);\n  if (hit) return { ok: false, reason: `Overlaps existing ${hit.src} booking/buffer` };\n  return { ok: true, reason: '' };\n}\n\nconst check = slotStatus(reqStartMs, reqEndMs);\nconst suggestedSlots = [];\nif (!check.ok) {\n  const dayBaseMs = Date.parse(`${reqDate}T00:00:00.000Z`);\n  for (let m = workStart * 60; m + durationMin <= workEnd * 60 && suggestedSlots.length < 3; m += 30) {\n    const candS = dayBaseMs + m * 60000;\n    const candE = candS + durationMin * 60000;\n    if (candS >= Date.now() - 60000 && slotStatus(candS, candE).ok) {\n      suggestedSlots.push(new Date(candS).toISOString());\n    }\n  }\n}\n\nconst bookingId = (action === 'reschedule' && priorBooking)\n  ? priorBooking.booking_id\n  : `BK-${reqDate.replace(/-/g, '')}-${req.request_id.replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase()}`;\n\nreturn [{\n  json: {\n    ...req,\n    action,\n    service_type: serviceType,\n    requested_date: reqDate,\n    requested_time: reqTime,\n    start_iso: startIso,\n    end_iso: endIso,\n    booking_id: bookingId,\n    status: check.ok ? 'CONFIRMED' : 'CONFLICT_OFFERED',\n    outcome: check.ok ? 'confirmed' : 'conflict_or_duplicate',\n    is_duplicate: false,\n    slot_available: check.ok,\n    conflict_reason: check.reason,\n    suggested_slots: suggestedSlots,\n    old_calendar_event_id: (check.ok && action === 'reschedule' && priorBooking) ? (priorBooking.calendar_event_id || '') : '',\n    reminder_24h_sent: 'NO',\n    reminder_1h_sent: 'NO',\n    notes: String(ai.notes || req.notes || '').trim()\n  }\n}];"
+      },
+      "id": "bc3f58f7-c5f6-5197-8b39-6bd00e1199d0",
+      "name": "Check Slot & Compute Alternatives",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "avail",
+              "leftValue": "={{ $json.slot_available }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e0b2b745-036d-5ff9-85bc-e88dab4c3ee0",
+      "name": "Is Slot Available?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "event",
+        "operation": "create",
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Booking & Calendar Settings').first().json.calendarId }}"
+        },
+        "start": "={{ $json.start_iso }}",
+        "end": "={{ $json.end_iso }}",
+        "useDefaultReminders": true,
+        "additionalFields": {
+          "summary": "={{ ($json.service_type || 'Booking') + ' — ' + $json.customer_name }}",
+          "description": "={{ 'Booking ID: ' + $json.booking_id + '\\nEmail: ' + $json.email + '\\nPhone: ' + $json.phone_e164 + '\\nNotes: ' + $json.notes }}"
+        }
+      },
+      "id": "885b35cf-72e0-5895-8c64-33708074acf7",
+      "name": "Create Calendar Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1460,
+        120
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_CALENDAR_CREDENTIAL_ID",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Booking & Calendar Settings').first().json.bookingsSheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Booking & Calendar Settings').first().json.bookingsSheetTab }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "booking_id": "={{ $('Check Slot & Compute Alternatives').item.json.booking_id }}",
+            "request_id": "={{ $('Check Slot & Compute Alternatives').item.json.request_id }}",
+            "created_at": "={{ $('Check Slot & Compute Alternatives').item.json.created_at }}",
+            "source": "={{ $('Check Slot & Compute Alternatives').item.json.source }}",
+            "action": "={{ $('Check Slot & Compute Alternatives').item.json.action }}",
+            "status": "={{ $('Check Slot & Compute Alternatives').item.json.status }}",
+            "customer_name": "={{ $('Check Slot & Compute Alternatives').item.json.customer_name }}",
+            "email": "={{ $('Check Slot & Compute Alternatives').item.json.email }}",
+            "phone_e164": "={{ $('Check Slot & Compute Alternatives').item.json.phone_e164 }}",
+            "service_type": "={{ $('Check Slot & Compute Alternatives').item.json.service_type }}",
+            "start_iso": "={{ $('Check Slot & Compute Alternatives').item.json.start_iso }}",
+            "end_iso": "={{ $('Check Slot & Compute Alternatives').item.json.end_iso }}",
+            "timezone": "={{ $('Check Slot & Compute Alternatives').item.json.timezone }}",
+            "calendar_event_id": "={{ $json.id || $('Check Slot & Compute Alternatives').item.json.calendar_event_id || '' }}",
+            "reminder_24h_sent": "={{ $('Check Slot & Compute Alternatives').item.json.reminder_24h_sent || 'NO' }}",
+            "reminder_1h_sent": "={{ $('Check Slot & Compute Alternatives').item.json.reminder_1h_sent || 'NO' }}",
+            "notes": "={{ $('Check Slot & Compute Alternatives').item.json.notes }}"
+          },
+          "matchingColumns": [
+            "booking_id"
+          ],
+          "schema": [
+            {
+              "id": "booking_id",
+              "displayName": "booking_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "request_id",
+              "displayName": "request_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "phone_e164",
+              "displayName": "phone_e164",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "service_type",
+              "displayName": "service_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "start_iso",
+              "displayName": "start_iso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "end_iso",
+              "displayName": "end_iso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timezone",
+              "displayName": "timezone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "calendar_event_id",
+              "displayName": "calendar_event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reminder_24h_sent",
+              "displayName": "reminder_24h_sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reminder_1h_sent",
+              "displayName": "reminder_1h_sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "49af3c5c-2204-5f84-b9ff-746dcafdb50f",
+      "name": "Log Booking To Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1680,
+        120
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Booking & Calendar Settings').first().json.slackChannel }}"
+        },
+        "text": "={{ ':calendar: *New Booking Confirmed* (' + $('Check Slot & Compute Alternatives').item.json.booking_id + ')\\n• *Customer:* ' + $('Check Slot & Compute Alternatives').item.json.customer_name + ' (' + ($('Check Slot & Compute Alternatives').item.json.email || $('Check Slot & Compute Alternatives').item.json.phone_e164) + ')\\n• *Service:* ' + $('Check Slot & Compute Alternatives').item.json.service_type + '\\n• *Time:* ' + $('Check Slot & Compute Alternatives').item.json.start_iso }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "4d202153-6db4-5cb9-b68f-27cd0526fae0",
+      "name": "Alert Slack New Booking",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1900,
+        120
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Booking & Calendar Settings').first().json.slackChannel }}"
+        },
+        "text": "={{ ':warning: *Double-Booking Prevented* (' + $json.customer_name + ')\\n• *Requested:* ' + $json.start_iso + '\\n• *Reason:* ' + $json.conflict_reason + '\\n• *Open Alternatives:* ' + (($json.suggested_slots || []).join(', ') || 'None in today hours') }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "dbf1adfc-a3b2-5cbc-b96c-2b47542516da",
+      "name": "Alert Slack Slot Conflict",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1460,
+        340
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "iswh",
+              "leftValue": "={{ $('Normalise Booking Request').first().json.source }}",
+              "rightValue": "webhook",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d4602346-0130-5ac1-95e0-ac332a5f46be",
+      "name": "Is Webhook Source?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2100,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: $('Check Slot & Compute Alternatives').item.json.outcome, booking_id: $('Check Slot & Compute Alternatives').item.json.booking_id, start_iso: $('Check Slot & Compute Alternatives').item.json.start_iso, conflict_reason: $('Check Slot & Compute Alternatives').item.json.conflict_reason, suggested_slots: $('Check Slot & Compute Alternatives').item.json.suggested_slots }) }}",
+        "options": {}
+      },
+      "id": "079c0839-9e94-5649-8f7a-e94dd8f773f0",
+      "name": "Respond To Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2320,
+        140
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ceff2ecd-b203-5af0-990a-3034af09291e",
+      "name": "Test Complete",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Inbound Booking Webhook": {
+      "main": [
+        [
+          {
+            "node": "Booking & Calendar Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Booking": {
+      "main": [
+        [
+          {
+            "node": "Build Sample Booking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Sample Booking": {
+      "main": [
+        [
+          {
+            "node": "Booking & Calendar Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Booking & Calendar Settings": {
+      "main": [
+        [
+          {
+            "node": "Normalise Booking Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise Booking Request": {
+      "main": [
+        [
+          {
+            "node": "Read Calendar Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Calendar Events": {
+      "main": [
+        [
+          {
+            "node": "Read Existing Bookings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Existing Bookings": {
+      "main": [
+        [
+          {
+            "node": "Check Slot & Compute Alternatives",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Slot & Compute Alternatives": {
+      "main": [
+        [
+          {
+            "node": "Is Slot Available?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Slot Available?": {
+      "main": [
+        [
+          {
+            "node": "Create Calendar Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Alert Slack Slot Conflict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Calendar Event": {
+      "main": [
+        [
+          {
+            "node": "Log Booking To Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Booking To Sheets": {
+      "main": [
+        [
+          {
+            "node": "Alert Slack New Booking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Slack New Booking": {
+      "main": [
+        [
+          {
+            "node": "Is Webhook Source?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Slack Slot Conflict": {
+      "main": [
+        [
+          {
+            "node": "Is Webhook Source?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Webhook Source?": {
+      "main": [
+        [
+          {
+            "node": "Respond To Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Test Complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
