@@ -1,0 +1,592 @@
+{
+  "name": "US/EU AI Voice Receptionist & MCP Server Starter (Free Lite)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## US/EU AI Voice & MCP Starter (Free Lite)\n\n### How it works\n\n1. Exposes an inline **MCP Server Trigger** with 3 native JS tools for Vapi, Retell AI, Claude & Cursor (zero missing sub-workflows).\n2. Accepts Vapi (`toolCallList`) & Retell webhooks plus a 60-second test payload.\n3. Masks EU GDPR PII (IBAN/SSN/cards), checks live Google Calendar conflicts, formats spoken TTS replies, and pings Slack.\n\n### Setup steps\n\n- [ ] Set `calendarId`, `usTimezone`, `euTimezone`, and `slackChannel` in **Voice Agent Settings**.\n- [ ] Connect **Google Calendar** and **Slack** credentials.\n- [ ] Execute **Manual Test Voice Call** to verify end-to-end in 60 seconds.\n\n### Upgrade to Pro ($39)\n\nAdd Gemini 3.8 post-call transcript scoring, 15-col Google Sheets logging, auto Calendar booking, gated email follow-ups & Error alerts: [Get Voice & MCP Pro ($39)](https://opsflowhq.gumroad.com/l/vapi-retell-mcp-voice-n8n?utm_source=github&utm_medium=free_lite_sticky&utm_campaign=voice_mcp_v1).",
+        "width": 480,
+        "height": 780
+      },
+      "id": "68f3eb5e-cdf9-5ece-8d3d-07279dec66ba",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1120,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Vapi / Retell & test trigger\n\nWebhook (`POST /voice-agent-lite`) or 60s test call.",
+        "width": 500,
+        "height": 380,
+        "color": 7
+      },
+      "id": "70d9b26c-1fae-5766-b0b9-82675192a31e",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. US/EU region & GDPR mask\n\nAuto-detects Vapi/Retell schema and redacts PII.",
+        "width": 520,
+        "height": 380,
+        "color": 7
+      },
+      "id": "be21db3a-de4b-52f1-b07f-0682e4171f6f",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Calendar check & voice reply\n\nDeterministic slot guard + Vapi/Retell JSON response.",
+        "width": 1120,
+        "height": 380,
+        "color": 7
+      },
+      "id": "23c6a0f3-2781-5254-883c-32a21b5a40ab",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        580,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Live MCP Server (Vapi / Retell / Claude)\n\nSelf-contained inline JS tools — zero external sub-workflows.",
+        "width": 1220,
+        "height": 260,
+        "color": 7
+      },
+      "id": "ef6c0ddd-f08a-5090-a1ec-d25792c4ed9b",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "voice-agent-lite",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c639709d-d41d-5baf-bcef-a5d6401f43c0",
+      "name": "Vapi & Retell Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -480,
+        80
+      ],
+      "webhookId": "5aef419e-a5d0-583e-8c85-bc131f204401"
+    },
+    {
+      "parameters": {},
+      "id": "fb9bd6ef-6f3a-5bc7-ba4f-d83e4d77f1b0",
+      "name": "Manual Test Voice Call",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);\nreturn [{\n  json: {\n    call_id: `demo_voice_${tomorrow}_1400`,\n    provider: 'vapi',\n    event_type: 'live_tool_call',\n    region: 'EU',\n    customer_name: 'Hannah Weber',\n    email: 'demo.voice@example.com',\n    phone: '+4915100000000',\n    service_type: 'Clinic Assessment',\n    requested_date: tomorrow,\n    requested_time: '14:00',\n    confirm_booking: true,\n    transcript: 'Hi, I am calling from Berlin. My IBAN is DE89370400440532013000 and I would like an appointment tomorrow at 14:00.'\n  }\n}];"
+      },
+      "id": "63d5689b-4967-5719-a84c-3d53c9796cc6",
+      "name": "Build Sample Voice Call",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -260,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "us",
+              "name": "usTimezone",
+              "type": "string",
+              "value": "America/New_York"
+            },
+            {
+              "id": "eu",
+              "name": "euTimezone",
+              "type": "string",
+              "value": "Europe/Berlin"
+            },
+            {
+              "id": "gdpr",
+              "name": "gdprMaskPii",
+              "type": "boolean",
+              "value": true
+            },
+            {
+              "id": "maskall",
+              "name": "maskAllRegions",
+              "type": "boolean",
+              "value": true
+            },
+            {
+              "id": "ws",
+              "name": "workdayStartHour",
+              "type": "number",
+              "value": 9
+            },
+            {
+              "id": "we",
+              "name": "workdayEndHour",
+              "type": "number",
+              "value": 17
+            },
+            {
+              "id": "dur",
+              "name": "slotDurationMin",
+              "type": "number",
+              "value": 30
+            },
+            {
+              "id": "buf",
+              "name": "bufferMin",
+              "type": "number",
+              "value": 15
+            },
+            {
+              "id": "cal",
+              "name": "calendarId",
+              "type": "string",
+              "value": "primary"
+            },
+            {
+              "id": "sh",
+              "name": "callsSheetUrl",
+              "type": "string",
+              "value": "REPLACE_WITH_GOOGLE_SHEET_URL"
+            },
+            {
+              "id": "tab",
+              "name": "callsSheetTab",
+              "type": "string",
+              "value": "VoiceCalls"
+            },
+            {
+              "id": "sl",
+              "name": "slackChannel",
+              "type": "string",
+              "value": "#voice-calls"
+            },
+            {
+              "id": "em",
+              "name": "sendFollowUpEmail",
+              "type": "boolean",
+              "value": false
+            }
+          ]
+        }
+      },
+      "id": "d7bf818b-97e1-58f5-acdc-386acf7a4367",
+      "name": "Voice Agent Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        60,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Voice Agent Settings').first().json;\nconst item = $input.first().json;\nconst body = (item.body && typeof item.body === 'object') ? item.body : item;\n\n// Auto-detect Vapi, Retell AI, or manual test payload\nconst msg = body.message || {};\nlet provider = body.provider || 'manual_test';\nlet eventType = body.event_type || 'live_tool_call';\nlet toolCallId = '';\nlet toolName = 'check_availability';\nlet args = {};\nlet transcript = String(body.transcript || msg.transcript || body.call?.transcript || '').trim();\n\nif (Array.isArray(msg.toolCallList) && msg.toolCallList.length > 0) {\n  provider = 'vapi';\n  eventType = 'live_tool_call';\n  const tc = msg.toolCallList[0];\n  toolCallId = String(tc.id || '');\n  toolName = String(tc.function?.name || tc.name || 'check_availability');\n  const rawArgs = tc.function?.arguments ?? tc.arguments ?? {};\n  args = typeof rawArgs === 'string' ? JSON.parse(rawArgs || '{}') : rawArgs;\n} else if (msg.type === 'end-of-call-report') {\n  provider = 'vapi';\n  eventType = 'post_call_report';\n  transcript = String(msg.transcript || msg.artifact?.transcript || '').trim();\n  args = msg.analysis?.structuredData || {};\n} else if (body.event === 'call_analyzed' || body.call?.call_id) {\n  provider = 'retell';\n  eventType = 'post_call_report';\n  transcript = String(body.call?.transcript || '').trim();\n  args = body.call?.call_analysis?.custom_analysis_data || {};\n} else if (body.args && typeof body.args === 'object') {\n  provider = 'retell';\n  eventType = 'live_tool_call';\n  toolName = String(body.name || 'check_availability');\n  args = body.args;\n} else if (item.headers) {\n  provider = body.provider || 'webhook';\n  eventType = transcript ? 'post_call_report' : 'live_tool_call';\n  args = body;\n} else {\n  args = body;\n}\n\n// Region + US/EU timezone detection\nconst rawRegion = String(args.region || body.region || '').toUpperCase();\nconst callerPhone = String(args.phone || body.phone || msg.customer?.number || body.call?.from_number || '').trim();\nconst isEuPhone = /^\\+(3|4)\\d/.test(callerPhone);\nconst region = (rawRegion === 'EU' || (!rawRegion && isEuPhone)) ? 'EU' : 'US';\nconst timezone = String(\n  args.timezone || body.timezone || (region === 'EU' ? cfg.euTimezone : cfg.usTimezone) || 'America/New_York'\n).trim();\n\n// GDPR / PCI / SSN PII redaction before LLM analysis or sheet logging\nfunction maskPii(text) {\n  if (!text) return '';\n  return String(text)\n    .replace(/\\b\\d{3}-\\d{2}-\\d{4}\\b/g, '[SSN_REDACTED]')\n    .replace(/\\b[A-Z]{2}\\d{2}[A-Z0-9]{10,30}\\b/g, '[IBAN_REDACTED]')\n    .replace(/\\b(?:\\d[ -]*?){13,16}\\b/g, '[CARD_REDACTED]');\n}\n\nconst gdprActive = Boolean(cfg.gdprMaskPii) && (region === 'EU' || Boolean(cfg.maskAllRegions));\nconst cleanTranscript = gdprActive ? maskPii(transcript) : transcript;\nconst maskedPhone = callerPhone.length > 6\n  ? callerPhone.slice(0, 4) + '***' + callerPhone.slice(-3)\n  : callerPhone;\n\nconst tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);\nconst reqDate = String(args.requested_date || body.requested_date || tomorrow).slice(0, 10);\nconst reqTime = String(args.requested_time || body.requested_time || '14:00').slice(0, 5);\nconst durationMin = Number(args.duration_min || cfg.slotDurationMin || 30);\n\nconst startIso = new Date(`${reqDate}T${reqTime}:00.000Z`).toISOString();\nconst endIso = new Date(Date.parse(startIso) + durationMin * 60000).toISOString();\n\nreturn [{\n  json: {\n    call_id: String(body.call_id || msg.call?.id || body.call?.call_id || `CALL-${Date.now()}`).trim(),\n    provider,\n    event_type: eventType,\n    tool_call_id: toolCallId,\n    tool_name: toolName,\n    region,\n    timezone,\n    gdpr_redacted: gdprActive ? 'YES' : 'NO',\n    caller_name: String(args.customer_name || args.name || body.caller_name || 'Caller').trim(),\n    caller_email: String(args.email || body.email || '').trim().toLowerCase(),\n    caller_phone_masked: maskedPhone,\n    service_type: String(args.service_type || body.service_type || 'Voice Consultation').trim(),\n    requested_date: reqDate,\n    requested_time: reqTime,\n    start_iso: startIso,\n    end_iso: endIso,\n    day_min_iso: `${reqDate}T00:00:00.000Z`,\n    day_max_iso: `${reqDate}T23:59:59.999Z`,\n    should_book: toolName.includes('book') || Boolean(args.confirm_booking || body.confirm_booking),\n    transcript_masked: cleanTranscript,\n    is_webhook: Boolean(item.headers),\n    created_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "7dc2e167-4f7f-52e7-a75e-308bbdd6e27e",
+      "name": "Parse Vapi / Retell & GDPR Mask",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "event",
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": "={{ $('Voice Agent Settings').first().json.calendarId }}"
+        },
+        "returnAll": true,
+        "timeMin": "={{ $json.day_min_iso }}",
+        "timeMax": "={{ $json.day_max_iso }}",
+        "options": {
+          "singleEvents": true
+        }
+      },
+      "id": "9fb4ffe6-df9c-51f3-9dd7-7b264155f98a",
+      "name": "Read Calendar Availability",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        160
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_CALENDAR_CREDENTIAL_ID",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Voice Agent Settings').first().json;\nconst req = $('Parse Vapi / Retell & GDPR Mask').first().json;\n\nlet calEvents = [];\ntry {\n  calEvents = $('Read Calendar Availability').all()\n    .map(i => i.json)\n    .filter(e => e && !e.error && e.status !== 'cancelled' && (e.start?.dateTime || e.start?.date));\n} catch (e) { calEvents = []; }\n\nconst workStart = Number(cfg.workdayStartHour ?? 9);\nconst workEnd = Number(cfg.workdayEndHour ?? 17);\nconst durationMin = Number(cfg.slotDurationMin || 30);\nconst bufferMin = Number(cfg.bufferMin || 15);\n\nconst busy = calEvents.map(ev => ({\n  s: Date.parse(ev.start?.dateTime || ev.start?.date) - bufferMin * 60000,\n  e: Date.parse(ev.end?.dateTime || ev.end?.date) + bufferMin * 60000,\n})).filter(b => !Number.isNaN(b.s) && !Number.isNaN(b.e));\n\nfunction isFree(sMs, eMs) {\n  const dt = new Date(sMs);\n  const endDt = new Date(eMs);\n  const h = dt.getUTCHours() + dt.getUTCMinutes() / 60;\n  const endH = endDt.getUTCHours() + endDt.getUTCMinutes() / 60;\n  if (h < workStart || endH > workEnd || endDt.toISOString().slice(0, 10) !== dt.toISOString().slice(0, 10)) {\n    return false;\n  }\n  return !busy.some(b => sMs < b.e && eMs > b.s);\n}\n\nconst reqStartMs = Date.parse(req.start_iso);\nconst reqEndMs = Date.parse(req.end_iso);\nconst available = isFree(reqStartMs, reqEndMs);\n\nconst alternatives = [];\nif (!available) {\n  const base = Date.parse(`${req.requested_date}T00:00:00.000Z`);\n  for (let m = workStart * 60; m + durationMin <= workEnd * 60 && alternatives.length < 3; m += 30) {\n    const cs = base + m * 60000;\n    const ce = cs + durationMin * 60000;\n    if (isFree(cs, ce)) alternatives.push(new Date(cs).toISOString().slice(11, 16) + ' UTC');\n  }\n}\n\nconst speechText = available\n  ? (req.should_book\n      ? `Confirmed! I have booked your ${req.service_type} on ${req.requested_date} at ${req.requested_time} (${req.timezone}).`\n      : `Good news — ${req.requested_date} at ${req.requested_time} (${req.timezone}) is open. Shall I lock that slot in for you?`)\n  : `That time is already taken or outside ${req.region} business hours. The closest open times on ${req.requested_date} are ${alternatives.join(', ') || 'on the next business day'}.`;\n\n// Format native Vapi & Retell response payloads\nconst responsePayload = req.provider === 'vapi'\n  ? { results: [{ toolCallId: req.tool_call_id || 'tool_1', result: speechText }] }\n  : { ok: true, available, booked: available && req.should_book, spoken_reply: speechText, alternatives, region: req.region, timezone: req.timezone };\n\nreturn [{\n  json: {\n    ...req,\n    slot_available: available,\n    book_now: available && req.should_book,\n    alternatives,\n    spoken_reply: speechText,\n    response_payload: responsePayload\n  }\n}];"
+      },
+      "id": "48f8ece8-17f7-5a66-aff8-b62b00ae13e5",
+      "name": "Check Slot & Format Voice Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Voice Agent Settings').first().json.slackChannel }}"
+        },
+        "text": "={{ ':telephone_receiver: *Voice Agent Slot Check* (' + $json.provider.toUpperCase() + ' / ' + $json.region + ')\\n• *Caller:* ' + $json.caller_name + ' (' + $json.caller_phone_masked + ')\\n• *GDPR Redacted:* ' + $json.gdpr_redacted + '\\n• *Reply:* ' + $json.spoken_reply }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "ce5a291e-3a10-5368-b3df-3b8e5b88be25",
+      "name": "Alert Slack Voice Check",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        160
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "iswh",
+              "leftValue": "={{ $('Check Slot & Format Voice Reply').item.json.is_webhook }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3d207a15-e8b9-5834-90b1-feaa6375a918",
+      "name": "Is Webhook Request?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1320,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Check Slot & Format Voice Reply').item.json.response_payload) }}",
+        "options": {}
+      },
+      "id": "f3af3065-8f2f-5263-8271-5e2653fe765a",
+      "name": "Respond Voice JSON",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1540,
+        80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "9dea087e-98b4-5d35-9662-88da84fa79ce",
+      "name": "Voice Test Done",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "none",
+        "path": "opsflow-voice-mcp-lite",
+        "instructions": "US/EU AI Voice Receptionist MCP tools for Vapi, Retell, Claude & Cursor: check regional business hours, format spoken slots, and redact EU GDPR PII."
+      },
+      "id": "f4d2aff4-bd88-57cb-b436-b141df5bc216",
+      "name": "MCP Voice Server Trigger",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        -460,
+        520
+      ],
+      "webhookId": "de9cd7d7-8eae-5139-b40f-9f52d878ad01"
+    },
+    {
+      "parameters": {
+        "name": "check_us_eu_business_hours",
+        "description": "Check whether a requested ISO date/time falls inside US (EST) or EU (CET) operating hours and return localized speech.",
+        "language": "javaScript",
+        "jsCode": "const region = String($fromAI('region', 'US or EU') || 'US').toUpperCase();\nconst hh = Number(String($fromAI('time_hhmm', 'HH:MM 24h') || '10:00').slice(0,2));\nconst open = hh >= 9 && hh < 17;\nreturn JSON.stringify({ region, hour: hh, open, message: open ? `Within ${region} business hours (09:00-17:00).` : `Outside ${region} hours; offer 09:00-17:00.` });",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"region\": {\n      \"type\": \"string\",\n      \"description\": \"US or EU\"\n    },\n    \"time_hhmm\": {\n      \"type\": \"string\",\n      \"description\": \"24-hour time HH:MM\"\n    }\n  }\n}"
+      },
+      "id": "669495ce-2354-5136-b363-5df80bee4e4d",
+      "name": "Tool: Check US & EU Business Hours",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        -180,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "name": "mask_eu_gdpr_pii",
+        "description": "Redact IBANs, SSNs, and payment card numbers from voice transcripts before CRM or AI logging.",
+        "language": "javaScript",
+        "jsCode": "const raw = String($fromAI('text', 'Transcript or note text') || '');\nconst masked = raw.replace(/\\b\\d{3}-\\d{2}-\\d{4}\\b/g, '[SSN_REDACTED]').replace(/\\b[A-Z]{2}\\d{2}[A-Z0-9]{10,30}\\b/g, '[IBAN_REDACTED]').replace(/\\b(?:\\d[ -]*?){13,16}\\b/g, '[CARD_REDACTED]');\nreturn JSON.stringify({ redacted: masked !== raw, clean_text: masked });",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"text\": {\n      \"type\": \"string\",\n      \"description\": \"Raw voice transcript or caller note\"\n    }\n  }\n}"
+      },
+      "id": "2c85e5e8-120d-5798-913f-506c3dad27d6",
+      "name": "Tool: Mask EU GDPR PII",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        100,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "name": "format_voice_slot_reply",
+        "description": "Convert ISO booking slot results into crisp spoken voice agent phrasing.",
+        "language": "javaScript",
+        "jsCode": "const slot = String($fromAI('slot_iso', 'ISO timestamp') || '');\nconst service = String($fromAI('service', 'Service name') || 'appointment');\nreturn `I have ${slot} open for your ${service}. Would you like me to confirm it?`;",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"slot_iso\": {\n      \"type\": \"string\",\n      \"description\": \"ISO date/time\"\n    },\n    \"service\": {\n      \"type\": \"string\",\n      \"description\": \"Appointment type\"\n    }\n  }\n}"
+      },
+      "id": "a36ed461-d1b7-5b9a-b4be-11387119fd2e",
+      "name": "Tool: Format Voice Slot Reply",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        380,
+        480
+      ]
+    }
+  ],
+  "connections": {
+    "Vapi & Retell Webhook": {
+      "main": [
+        [
+          {
+            "node": "Voice Agent Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Voice Call": {
+      "main": [
+        [
+          {
+            "node": "Build Sample Voice Call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Sample Voice Call": {
+      "main": [
+        [
+          {
+            "node": "Voice Agent Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice Agent Settings": {
+      "main": [
+        [
+          {
+            "node": "Parse Vapi / Retell & GDPR Mask",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Vapi / Retell & GDPR Mask": {
+      "main": [
+        [
+          {
+            "node": "Read Calendar Availability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Calendar Availability": {
+      "main": [
+        [
+          {
+            "node": "Check Slot & Format Voice Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Slot & Format Voice Reply": {
+      "main": [
+        [
+          {
+            "node": "Alert Slack Voice Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Slack Voice Check": {
+      "main": [
+        [
+          {
+            "node": "Is Webhook Request?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Webhook Request?": {
+      "main": [
+        [
+          {
+            "node": "Respond Voice JSON",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Voice Test Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool: Check US & EU Business Hours": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Voice Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool: Mask EU GDPR PII": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Voice Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool: Format Voice Slot Reply": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Voice Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

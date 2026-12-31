@@ -1,0 +1,1 @@
+call_id,created_at,provider,event_type,region,timezone,gdpr_redacted,caller_name,caller_phone_masked,caller_email,intent,lead_score,outcome,requested_slot,summary

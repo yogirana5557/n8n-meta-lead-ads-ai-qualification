@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpsFlow HQ — US/EU AI Voice Receptionist &amp; MCP Server Kit (Vapi + Retell + n8n)</title>
+  <meta name="description" content="Self-contained n8n MCP Server Trigger (4 inline JS tools) + unified Vapi & Retell AI webhook router + US/EU timezone & GDPR PII redaction + Google Calendar slot guard." />
+  <style>
+    :root {
+      --bg: #0a0e18;
+      --card: #111827;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --amber: #fbbf24;
+      --sky: #38bdf8;
+      --green: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 36px 20px 72px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
+    .pill { display: inline-block; background: #f59e0b; color: #0f172a; font-weight: 800; font-size: 12px; padding: 6px 14px; border-radius: 999px; letter-spacing: 0.4px; }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .nav-link { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-link:hover { color: var(--amber); }
+    h1 { font-size: clamp(28px, 4.2vw, 44px); line-height: 1.15; margin: 0 0 14px; }
+    .lead { font-size: 18px; color: #cbd5e1; max-width: 800px; margin: 0 0 26px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+    .btn-free { background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border: 1px solid #0284c7; text-decoration: none; font-weight: 700; padding: 14px 22px; border-radius: 10px; font-size: 16px; }
+    .btn-free:hover { background: rgba(56, 189, 248, 0.22); color: #fff; }
+    .btn-primary { background: #f59e0b; color: #0f172a; text-decoration: none; font-weight: 800; padding: 14px 24px; border-radius: 10px; font-size: 16px; display: inline-block; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid #334155; text-decoration: none; font-weight: 600; padding: 14px 20px; border-radius: 10px; font-size: 15px; }
+    .btn-secondary:hover { border-color: var(--amber); color: var(--amber); }
+    .hero-img { width: 100%; border-radius: 16px; border: 1px solid #334155; display: block; margin-bottom: 36px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 36px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .card h3 { margin: 0 0 8px; font-size: 17px; color: var(--amber); }
+    .card p { margin: 0; font-size: 14px; color: #cbd5e1; }
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 24px; }
+    .box h2 { margin: 0 0 12px; font-size: 20px; }
+    ul { margin: 0; padding-left: 20px; color: #cbd5e1; }
+    li { margin-bottom: 8px; }
+    code { background: #060911; border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px; font-size: 13px; color: #e2e8f0; }
+    footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 40px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <span class="pill">OPSFLOW HQ • US/EU AI VOICE + MCP SERVER</span>
+      <div class="nav-links">
+        <a class="nav-link" href="../">Lead Router (#1)</a>
+        <a class="nav-link" href="../booking/">Booking (#2)</a>
+        <a class="nav-link" href="https://opsflowhq.gumroad.com/?utm_source=github_pages&amp;utm_medium=voicemcp_nav&amp;utm_campaign=opsflowhq">All Templates →</a>
+      </div>
+    </div>
+
+    <h1>US/EU AI Voice Receptionist &amp; MCP Server Kit</h1>
+    <p class="lead">One self-contained n8n workflow powering Vapi, Retell AI, Claude Desktop, and Cursor via native <code>MCP Server Trigger v2</code>. Includes inline JavaScript tools (zero broken external sub-workflows), US/EU timezone routing, EU GDPR PII redaction, and deterministic Google Calendar checks.</p>
+
+    <div class="cta-row">
+      <a class="btn-free" href="free-lite/workflow-lite.json" download="workflow-lite.json">Download Free 20-Node MCP Lite ($0)</a>
+      <a class="btn-primary" href="https://opsflowhq.gumroad.com/l/vapi-retell-mcp-voice-n8n?utm_source=github_pages&amp;utm_medium=landing&amp;utm_campaign=voice_mcp_v1">Get Full Pro Kit ($39) →</a>
+      <a class="btn-secondary" href="https://github.com/yogirana5557/n8n-meta-lead-ads-ai-qualification/tree/main/voice-mcp/free-lite">Lite Setup Guide</a>
+      <a class="btn-secondary" href="voice-calls-sheet-template.csv" download="voice-calls-sheet-template.csv">15-Col VoiceCalls CSV</a>
+    </div>
+
+    <img class="hero-img" src="../assets/voice-mcp-pro-cover.png" alt="OpsFlow HQ US/EU AI Voice Receptionist & MCP Server Kit" />
+
+    <div class="grid">
+      <div class="card">
+        <h3>Zero Broken Sub-Workflows</h3>
+        <p>Community voice MCP blueprints fail with missing external workflow IDs. All MCP tools here run inline via <code>toolCode v1.3</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Unified Vapi + Retell</h3>
+        <p>Auto-detects Vapi <code>toolCallList</code> / <code>end-of-call-report</code> and Retell <code>args</code> / <code>call_analyzed</code> in one endpoint.</p>
+      </div>
+      <div class="card">
+        <h3>US/EU + EU GDPR Mask</h3>
+        <p>Routes US (<code>America/New_York</code>) vs EU (<code>Europe/Berlin</code>) prefixes and masks IBAN, SSN, and cards before LLM calls.</p>
+      </div>
+      <div class="card">
+        <h3>Post-Call AI + Fallback</h3>
+        <p>Gemini 3.8 scores call urgency <code>0–100</code> with error fallback, logs 15 columns to Sheets, and alerts Slack immediately.</p>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>Choose Your Option</h2>
+      <ul>
+        <li><strong>Free 20-Node MCP Lite ($0 — Instant Download):</strong> Open-source <code><a href="free-lite/workflow-lite.json" download="workflow-lite.json" style="color:#7dd3fc;">workflow-lite.json</a></code> with live <code>MCP Server Trigger v2</code> (3 inline JS tools), Vapi/Retell webhook formatter, EU GDPR PII masker, Google Calendar slot guard, and 60s Berlin test payload.</li>
+        <li><strong>Full 36-Node Pro Kit ($39):</strong> Adds 4th MCP validation tool, automatic Calendar booking creation, Gemini 3.8 post-call transcript scoring with fallback, 15-column Google Sheets logging, safety-gated Gmail follow-up &amp; Slack Error Trigger monitor.</li>
+      </ul>
+    </div>
+
+    <footer>
+      Built by <strong>OpsFlow HQ</strong> • <a class="nav-link" href="https://opsflowhq.gumroad.com/?utm_source=github_pages&amp;utm_medium=voicemcp_footer&amp;utm_campaign=opsflowhq">opsflowhq.gumroad.com</a>
+    </footer>
+  </div>
+</body>
+</html>

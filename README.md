@@ -56,5 +56,6 @@ Create these 3 Contact Properties in HubSpot (`Settings → Properties → Conta
 - 👉 **[Full Pro AI Pack ($29)](https://opsflowhq.gumroad.com/l/meta-lead-ads-ai-qualification-n8n?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_v1)** — Adds Gemini 3.8 / OpenAI `0–100` scoring, `UNSCORED` fallback, HubSpot 3-property sync, Gmail/WhatsApp auto-replies & Error Trigger monitor.
 - 🛠️ **[100% Async Done-For-You Setup ($129)](https://opsflowhq.gumroad.com/l/meta-lead-ads-dfy-setup?utm_source=github&utm_medium=readme&utm_campaign=meta_lead_dfy_v1)** — Full Pro Pack + hands-on installation, ICP prompt tuning, HubSpot/Sheets/Slack wiring & live test QA within 24h (zero calls needed).
 - 📅 **[Product #2: Zero-Conflict AI Appointment Booking (Free 21-Node Lite + $29 Pro)](booking/)** · **[2-in-1 Agency Bundle ($49, Save $9)](https://opsflowhq.gumroad.com/l/opsflow-agency-bundle-n8n?utm_source=github&utm_medium=readme&utm_campaign=agency_bundle_v1)**
+- 📞 **[Product #3: US/EU AI Voice Receptionist & MCP Server Kit — Vapi + Retell + Claude (Free 20-Node MCP Lite + $39 Pro)](voice-mcp/)**
 
 *(Built and maintained by **OpsFlow HQ** — [opsflowhq.gumroad.com](https://opsflowhq.gumroad.com/?utm_source=github&utm_medium=readme&utm_campaign=opsflowhq))*
