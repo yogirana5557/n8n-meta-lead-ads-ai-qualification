@@ -219,7 +219,7 @@
         "operation": "getAll",
         "calendar": {
           "__rl": true,
-          "mode": "id",
+          "mode": "list",
           "value": "={{ $('Booking & Calendar Settings').first().json.calendarId }}"
         },
         "returnAll": true,
@@ -330,7 +330,7 @@
         "operation": "create",
         "calendar": {
           "__rl": true,
-          "mode": "id",
+          "mode": "list",
           "value": "={{ $('Booking & Calendar Settings').first().json.calendarId }}"
         },
         "start": "={{ $json.start_iso }}",
